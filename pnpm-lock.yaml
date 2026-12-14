@@ -235,9 +235,15 @@ importers:
 
   packages/Talk:
     dependencies:
-      '@ezuikit/utils-i18n':
-        specifier: ^2.0.1
-        version: 2.0.1
+      '@ezuikit/control-core':
+        specifier: 0.0.1-beta.2
+        version: 0.0.1-beta.2
+      '@ezuikit/utils-logger':
+        specifier: 2.1.0
+        version: 2.1.0
+      eventemitter3:
+        specifier: ^5.0.1
+        version: 5.0.4
 
   packages/TimeLine:
     dependencies:

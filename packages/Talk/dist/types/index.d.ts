@@ -1,39 +1,19 @@
-declare class EventEmitter {
-    events: {};
-    /**
-     * 注册监听器
-     * @param {string} type - 事件类型
-     * @param {function} listener - 事件处理函数
-     */
-    on(type: string, listener: Function): void;
-    /**
-     * 触发事件
-     * @param {string} type - 事件类型
-     * @param {*} arg - 传递给处理函数的参数
-     */
-    emit(type: string, arg: any): void;
-    /**
-     * 注销监听器
-     * @param {string} type - 事件类型
-     * @param {function} listener - 要注销的监听器处理函数
-     */
-    off(type: string, listener: Function): void;
-    /**
-     * 一次性监听器
-     * @param {string} type - 事件类型
-     * @param {function} listener - 事件处理函数
-     */
-    once(type: string, listener: Function): void;
-    /**
-     * 移除所有监听器
-     */
-    removeAllListener(): void;
-}
+import { ControlCoreOptions, ControlCore } from '@ezuikit/control-core';
+import { LoggerCls } from '@ezuikit/utils-logger';
+import EventEmitter from 'eventemitter3';
 
+/** 内置文案（对讲服务错误码 → 文案，不带命名空间） */
+declare const TALK_LOCALES: {
+    zh: Record<string, string>;
+    en: Record<string, string>;
+};
 /**
- * Talk 对讲功能类
+ * Talk 对讲功能类配置。
+ *
+ * 公共字段见 `@ezuikit/control-core` 的 `ControlCoreOptions`：`language`（错误码文案语言）/ `i18n` / `locales`（覆盖错误码文案）/
+ * `prefixLocaleKey`（默认 `talk`）/ `logger` 以及下列设备与鉴权字段
  */
-interface TalkOptions {
+interface TalkOptions extends Omit<ControlCoreOptions, 'deviceSerial' | 'channelNo' | 'accessToken' | 'token' | 'env'> {
     /**
      * 设备序列号
      */
@@ -43,11 +23,11 @@ interface TalkOptions {
      */
     channelNo: string | number;
     /**
-     * 访问令牌， 如果和 token 一起， 优先使用小权限token
+     * 访问令牌，如果和 token 一起传入，优先使用 accessToken
      */
     accessToken: string;
     /**
-     * 优先使用小权限token
+     * 小权限 token（未传 accessToken 时使用）
      *
      * 如果使用小权限token, 最少需要传token.deviceToken.global、token.deviceToken.video和token.streamToken.talk
      *
@@ -69,6 +49,12 @@ interface TalkOptions {
         support_talk: string | null;
         support_switch_talkmode: string | null;
     };
+    /**
+     * 日志实例（`@ezuikit/utils-logger`），缺省时内部创建。
+     * 日志以控件名 `Talk` 为上下文（`logger.context('Talk')`），仅在构造时读取。
+     * Janus（WebRTC 信令）的调试日志也会转到这里（trace / debug 归为 info 级别）。
+     */
+    logger?: LoggerCls;
 }
 declare global {
     interface Window {
@@ -78,7 +64,11 @@ declare global {
         Janus_Talk: any;
     }
 }
-declare class Talk {
+/**
+ * 对讲控件。继承 `@ezuikit/control-core` 的 ControlCore：日志（`logger`）、多语言（`i18n` / `t()`，命名空间 `talk`，
+ * 用于对讲服务错误码文案）、设备与鉴权配置（`deviceSerial` / `token` / `domain` 等）
+ */
+declare class Talk extends ControlCore<typeof TALK_LOCALES> {
     static VERSION: string;
     options: TalkOptions;
     gainNode: GainNode | null;
@@ -95,6 +85,10 @@ declare class Talk {
     destroy: () => void;
     startTalk: (callback?: ((isGb: boolean) => void) | undefined) => void;
     stopTalk: () => void;
+    /**
+     * 把当前配置中的设备与鉴权字段同步到 `services`（ControlCore 的单一数据源）：下次请求生效
+     */
+    private syncServiceOptions;
     /**
      * @param options 更新配置项
      */
