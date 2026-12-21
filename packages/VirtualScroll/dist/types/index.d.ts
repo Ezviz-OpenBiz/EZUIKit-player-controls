@@ -52,10 +52,12 @@ interface VirtualScrollOptions<T = unknown> {
     onRender?: (range: VirtualScrollRange) => void;
     /** 滚动回调 */
     onScroll?: (scrollTop: number) => void;
+    /** 渲染范围到达顶部回调（startIndex === 0 时触发；电平触发，每个渲染 tick 都会调用） */
+    onReachTop?: () => void;
+    /** 渲染范围到达底部回调（endIndex === 总条数 - 1 时触发；电平触发，每个渲染 tick 都会调用） */
+    onReachBottom?: () => void;
 }
 
-/** 监听回调 */
-type VirtualScrollListener = (...args: unknown[]) => void;
 /**
  * 虚拟滚动列表（支持固定 / 不固定行高）。
  *
@@ -83,17 +85,9 @@ type VirtualScrollListener = (...args: unknown[]) => void;
 declare class VirtualScroll<T = unknown> {
     /** 构建时由 Rollup 注入版本号 */
     static VERSION: string;
-    /** 事件常量 */
-    static EVENTS: {
-        readonly render: "render";
-        readonly scroll: "scroll";
-        readonly reachTop: "reachTop";
-        readonly reachBottom: "reachBottom";
-    };
     /** 配置项 */
     options: VirtualScrollOptions<T>;
     private _wrapper;
-    private _eventEmitter;
     private _$content;
     private _$viewport;
     /** 当前在视口中的行：index -> 元素 */
@@ -148,19 +142,7 @@ declare class VirtualScroll<T = unknown> {
      */
     updateOptions(options: Partial<VirtualScrollOptions<T>>): void;
     /**
-     * 监听事件
-     * @param event 事件名（见 VirtualScroll.EVENTS）
-     * @param callback 回调
-     */
-    on(event: string, callback: VirtualScrollListener): void;
-    /**
-     * 取消监听
-     * @param event 事件名
-     * @param callback 回调
-     */
-    off(event: string, callback?: VirtualScrollListener): void;
-    /**
-     * 销毁，移除事件与 DOM
+     * 销毁，移除监听与 DOM
      */
     destroy(): void;
     private _resolveContainer;
@@ -213,21 +195,5 @@ declare class VirtualScroll<T = unknown> {
     private _reset;
 }
 
-/**
- * VirtualScroll 事件常量，所有合法事件名必须在此声明。
- */
-declare const EVENTS: {
-    /** 可视范围渲染变化，回调 { startIndex, endIndex } */
-    readonly render: "render";
-    /** 滚动，回调 scrollTop */
-    readonly scroll: "scroll";
-    /** 滚动到顶部 */
-    readonly reachTop: "reachTop";
-    /** 滚动到底部 */
-    readonly reachBottom: "reachBottom";
-};
-/** 事件名联合类型 */
-type VirtualScrollEventName = (typeof EVENTS)[keyof typeof EVENTS];
-
 export { VirtualScroll as default };
-export type { VirtualScrollEventName, VirtualScrollOptions, VirtualScrollRange };
+export type { VirtualScrollOptions, VirtualScrollRange };

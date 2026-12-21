@@ -1,6 +1,6 @@
 /*
-* @ezuikit/control-virtual-scroll v0.0.2
-* Copyright (c) 2026-09-15 12:22:14 Ezviz-OpenBiz
+* @ezuikit/control-virtual-scroll v1.0.0-beta.1
+* Copyright (c) 2026-12-21 16:44:50 Ezviz-OpenBiz
 * Released under the MIT License.
 */
 require("./style.css");

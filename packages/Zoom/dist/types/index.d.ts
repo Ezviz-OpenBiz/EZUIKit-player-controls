@@ -178,4 +178,4 @@ declare class Zoom {
 }
 
 export { Zoom as default };
-export type { ZoomOptions };
+export type { ZoomOptions, ZoomPosition };
