@@ -167,7 +167,7 @@ importers:
   packages/Core:
     dependencies:
       '@ezuikit/utils-i18n':
-        specifier: ^2.0.1
+        specifier: 2.0.1
         version: 2.0.1
       '@ezuikit/utils-logger':
         specifier: 2.1.0

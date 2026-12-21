@@ -1,7 +1,7 @@
 import I18n, { I18nTranslation } from '@ezuikit/utils-i18n';
 export { default as I18n, I18nTranslation } from '@ezuikit/utils-i18n';
-import { LoggerCls } from '@ezuikit/utils-logger';
-export { LoggerCls } from '@ezuikit/utils-logger';
+import { LoggerCls, LoggerOptions } from '@ezuikit/utils-logger';
+export { LoggerCls, LoggerOptions } from '@ezuikit/utils-logger';
 
 /**
  * @description 接口请求与设备鉴权配置：保存 `deviceSerial` / `channelNo` / `accessToken` / `token` / `env`；基于 fetch 发出请求，
@@ -429,7 +429,8 @@ interface ControlCoreOptions extends ControlServiceOptions {
     locales?: ControlLocales;
     /**
      * 日志实例（`@ezuikit/utils-logger`），缺省时内部创建；日志以控件名为上下文（`logger.context(name)`，前缀 `[name]`）。
-     * 没有 `context()` 的 logger（早于 2.1.0 或自定义对象）直接使用。仅构造时生效
+     * 没有 `context()` 的 logger（早于 2.1.0 或自定义对象）直接使用。仅构造时生效；
+     * 日志设置（`level` / `showTime` / `name`）可在运行期用 `updateLoggerOptions` 动态更新
      */
     logger?: LoggerCls;
 }
@@ -533,6 +534,18 @@ interface ControlCoreApi<L extends ControlLocales = ControlLocales> {
      * ```
      */
     readonly logger: LoggerCls;
+    /**
+     * 动态更新日志设置（`level` / `showTime` / `name`），立即生效，无需重建控件。
+     * 浅合并到当前设置（未传的字段保留），只作用于本控件自己的 logger（上下文实例），不影响宿主传入的根实例与其他控件；
+     * 宿主传入的 logger 没有 `setOptions()`（自定义对象）时忽略
+     *
+     * @example
+     * ```ts
+     * this.updateLoggerOptions({ level: 'WARN' }); // 只输出 WARN / ERROR
+     * this.updateLoggerOptions({ level: 'INFO', showTime: true }); // 恢复全部并显示时间戳
+     * ```
+     */
+    updateLoggerOptions: (options: LoggerOptions) => void;
     /**
      * 多语言实例：宿主传入的 `options.i18n`，或按 `options.language` 新建的实例。控件文案在命名空间 `prefixLocaleKey` 下
      *

@@ -1,6 +1,6 @@
 {
   "name": "@ezuikit/control-core",
-  "version": "0.0.1-beta.2",
+  "version": "0.1.0-beta.1",
   "description": "shared core for ezuikit controls: options, i18n, logger, device & token",
   "title": "core",
   "main": "dist/index.cjs",
@@ -27,7 +27,7 @@
   "author": "Ezviz-OpenBiz",
   "license": "MIT",
   "dependencies": {
-    "@ezuikit/utils-i18n": "^2.0.1",
+    "@ezuikit/utils-i18n": "2.0.1",
     "deepmerge": "^4.3.1",
     "@ezuikit/utils-logger": "2.1.0"
   },
