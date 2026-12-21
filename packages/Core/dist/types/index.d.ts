@@ -1,7 +1,7 @@
 import I18n, { I18nTranslation } from '@ezuikit/utils-i18n';
 export { default as I18n, I18nTranslation } from '@ezuikit/utils-i18n';
 import { LoggerCls, LoggerOptions } from '@ezuikit/utils-logger';
-export { LoggerCls, LoggerOptions } from '@ezuikit/utils-logger';
+export { default as LoggerCls, LoggerOptions } from '@ezuikit/utils-logger';
 
 /**
  * @description 接口请求与设备鉴权配置：保存 `deviceSerial` / `channelNo` / `accessToken` / `token` / `env`；基于 fetch 发出请求，
