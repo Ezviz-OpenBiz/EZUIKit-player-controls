@@ -1,5 +1,12 @@
-import Modal, { ModalOptions } from '@ezuikit/control-modal';
+import * as _ezuikit_control_core from '@ezuikit/control-core';
+import { ControlCoreOptions } from '@ezuikit/control-core';
+import Drawer, { DrawerOptions } from '@ezuikit/control-drawer';
 
+/**
+ * RecListModal 使用的 ControlCore 配置：仅保留日志 / 多语言相关字段，
+ * 暂不支持设备与鉴权（`deviceSerial` / `channelNo` / `accessToken` / `token` / `env`）。
+ */
+type RecListModalCoreOptions = Omit<ControlCoreOptions, 'deviceSerial' | 'channelNo' | 'accessToken' | 'token' | 'env'>;
 /**
  * 录像片段数据项。
  *
@@ -16,11 +23,15 @@ interface Segment {
     [key: string]: number | string | undefined;
 }
 /**
- * 录像片段列表弹框配置项。
+ * 录像片段列表配置项。
  *
- * 继承自 {@link ModalOptions}，并扩展了录像列表渲染相关的配置。
+ * 继承自 {@link DrawerOptions}（抽屉相关配置：`title`、`placement`、`width`、`height`、`showMask`、
+ * `showHeader`、`showClose`、`closeOnEscape`、`zIndex`、`className` 等）与 {@link RecListModalCoreOptions}
+ * （公共配置：`language` / `i18n` / `prefixLocaleKey` / `locales` / `logger`），并扩展了录像列表渲染相关的配置。
+ *
+ * 列表数据由宿主通过 `sections` / `setSections()` 设置，暂不支持设备与鉴权相关配置。
  */
-interface RecListModalOptions extends ModalOptions {
+interface RecListModalOptions extends DrawerOptions, RecListModalCoreOptions {
     /** 录像片段列表（按 startTime 升序展示，内部会自动排序并按小时分组） */
     sections?: Segment[];
     /**
@@ -29,10 +40,23 @@ interface RecListModalOptions extends ModalOptions {
      */
     activeTime?: number;
     /**
-     * 弹框高度（继承自 {@link ModalOptions#height}），列表可视区高度 = 弹框高度 − 头部高度。
-     * number 视为 px，默认 490（列表区约 442 + 头部 48）。
+     * 面板高度（继承自 {@link DrawerOptions#height}），抽屉方向为 `top` / `bottom` 时生效。
+     * number 视为 px，默认 490。
      */
     height?: number | string;
+    /**
+     * 面板宽度（继承自 {@link DrawerOptions#width}），抽屉方向为 `left` / `right` 时生效。
+     * number 视为 px，默认 260。
+     */
+    width?: number | string;
+    /** 面板打开时触发 */
+    onOpen?: () => void;
+    /** 面板关闭时触发（关闭按钮、点击遮罩、Esc 都会触发） */
+    onClose?: () => void;
+    /** 显示语言，默认 'zh'（仅构造时读取）；传入 `i18n` 时忽略。此项只作用于本控件的文案 */
+    language?: 'zh' | 'en';
+    /** 自定义多语言文案，按语言深合并覆盖内置文案（title / empty / eventFilter） */
+    locales?: Record<string, Record<string, string>>;
     /** 虚拟滚动上下额外渲染的缓冲行数，默认 3 */
     buffer?: number;
     /** 封面图片地址后追加的查询参数（需自带分隔符，如 `?token=xxx`），默认空 */
@@ -64,11 +88,29 @@ interface RecListModalOptions extends ModalOptions {
     onCardClick?: (section: Segment, index: number, sections: Segment[]) => void;
 }
 
+/** 内置多语言字典（不带命名空间）：`{ zh: {...}, en: {...} }`，宿主可用相同结构的 `options.locales` 覆盖部分文案 */
+declare const recListModalLocales: {
+    zh: {
+        title: string;
+        empty: string;
+        eventFilter: string;
+    };
+    en: {
+        title: string;
+        empty: string;
+        eventFilter: string;
+    };
+};
+/** RecListModal 内置文案的类型 */
+type RecListModalLocales = typeof recListModalLocales;
+
+declare const RecListModal_base: _ezuikit_control_core.ControlCoreMixinClass<typeof Drawer>;
 /**
  * 录像列表弹框。
  *
  * 特性：
- * 1. 继承 {@link Modal}（`@ezuikit/control-modal`），复用其拖动、关闭、遮罩、定位等能力；
+ * 1. 继承 {@link Drawer}（`@ezuikit/control-drawer`），复用其抽屉骨架（遮罩、面板、标题栏、开合动画、挂载与定位）；
+ *    通过 `ControlCoreMixin` 获得 `@ezuikit/control-core` 的日志 `logger` 与多语言 `i18n` / `t()` 能力（列表由外部设置，暂不使用设备与鉴权 `services`）；
  * 2. 录像图片列表使用 {@link VirtualScroll}（`@ezuikit/control-virtual-scroll`）渲染，支持大数据量；
  * 3. 录像图片使用 {@link ImageLazyLoader} 懒加载，滚动进入可视区才真正加载；
  * 4. 录像图片按「小时」分组展示，每组带分组标题；
@@ -79,20 +121,20 @@ interface RecListModalOptions extends ModalOptions {
  * ```ts
  * const modal = new RecListModal(container, {
  *   sections,
+ *   placement: 'right',
+ *   width: 260,
  *   onCardClick: (section) => console.log(section),
  * });
- * modal.open();
+ * modal.open = true;
  * ```
  */
-declare class RecListModal extends Modal {
+declare class RecListModal extends RecListModal_base<RecListModalLocales> {
     /** 构建时由 Rollup 注入版本号 */
     static VERSION: string;
     /** 录像列表弹框配置项 */
-    recordOptions: Required<Omit<RecListModalOptions, keyof ModalOptions | 'onCardClick' | 'isEvent' | 'renderCardIcon' | 'activeTime'>> & Pick<RecListModalOptions, 'onCardClick' | 'isEvent' | 'renderCardIcon'>;
+    recordOptions: Required<Omit<RecListModalOptions, keyof DrawerOptions | keyof RecListModalCoreOptions | 'onOpen' | 'onClose' | 'onCardClick' | 'isEvent' | 'renderCardIcon' | 'activeTime'>> & Pick<RecListModalOptions, 'onCardClick' | 'isEvent' | 'renderCardIcon'>;
     /** 标题文案 */
     private _titleText;
-    /** 多语言实例（内置 zh/en，可通过 options.locales 扩展/覆盖，options.language 指定当前语言） */
-    private _recI18n;
     /** 标题栏容器节点 */
     private _$titleWrap;
     /** 列表根节点（同时作为 VirtualScroll 的滚动容器） */
@@ -129,15 +171,20 @@ declare class RecListModal extends Modal {
      */
     constructor(container?: string | HTMLElement, options?: RecListModalOptions);
     /**
-     * 从配置中抽取并补齐 Modal 相关配置（content / title 由本类内部接管）。
-     * @param options 录像弹框配置
-     * @returns Modal 配置
+     * 解析挂载容器（与 Drawer 的容器解析规则保持一致：元素 / 元素 ID / CSS 选择器，找不到回退 body）
+     * @param container 挂载容器
+     * @returns 挂载元素
      */
-    private static _mergeModalOptions;
+    private static _resolveContainer;
     /**
-     * 打开弹框。隐藏态下 VirtualScroll 无法测量高度，这里在展示后再初始化/刷新。
+     * 更新配置。同步抽屉相关配置并重建 Drawer DOM（保持当前开合状态）。
+     * @param options 新配置
      */
-    open(): void;
+    updateOptions(options: Partial<RecListModalOptions>): void;
+    /**
+     * 抽屉开合回调：同步 `onOpen` / `onClose`，并触发列表初始化 / 刷新。
+     */
+    private _onDrawerOpenChange;
     /**
      * 更新录像片段列表并重新渲染。
      * @param sections 新的录像片段列表
@@ -158,6 +205,11 @@ declare class RecListModal extends Modal {
      * 销毁，释放 VirtualScroll、懒加载与 DOM 事件。
      */
     destroy(): void;
+    /**
+     * 打开 / 关闭后的扩展点（由 `onOpenChange` 回调触发）。
+     * 隐藏态下 VirtualScroll 无法测量高度，因此由关闭变为打开后再初始化 / 刷新列表，并滚动到激活卡片。
+     */
+    protected _afterOpenChange(): void;
     /** 卡片行高度：卡片高度 + 行间距 */
     private get _cardRowHeight();
     /** 某一行（虚拟列表项）的已知高度：分组标题为固定值，卡片行为卡片高度 + 行间距 */
@@ -217,4 +269,4 @@ declare class RecListModal extends Modal {
 }
 
 export { RecListModal as default };
-export type { RecListModalOptions, Segment };
+export type { RecListModalCoreOptions, RecListModalOptions, Segment };

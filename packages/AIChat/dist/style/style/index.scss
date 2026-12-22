@@ -2,6 +2,10 @@
  * AI Chat UI Styles
  */
 
+
+
+$aichat-footer-height: 84px;
+
 /* 全局盒模型设置 */
 .aichat-root *,
 .aichat-root *::before,
@@ -10,8 +14,20 @@
   text-align: left;
 }
 
+
+.aichat-root button {
+  background: transparent;
+  background-color: transparent;
+
+  &:hover {
+    background: transparent;
+    background-color: transparent;
+  }
+}
+
+
 /* 动画定义 */
-@keyframes slideUp {
+@keyframes aichat-slideUp {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -23,7 +39,7 @@
   }
 }
 
-@keyframes fadeIn {
+@keyframes aichat-fadeIn {
   from {
     opacity: 0;
   }
@@ -33,7 +49,7 @@
   }
 }
 
-@keyframes pulse {
+@keyframes aichat-pulse {
   0%,
   100% {
     opacity: 0.4;
@@ -44,177 +60,50 @@
   }
 }
 
-/* 根容器 */
+/* 根容器（抽屉内容区，由 @ezuikit/control-drawer 的 Drawer 承载） */
 .aichat-root {
-  position: fixed;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  margin: 0;
-  padding: 0;
-}
-
-.aichat-root.aichat-show {
-  opacity: 1;
-  pointer-events: all;
-}
-
-/* 主容器 —— 设计稿 5:697 整组规格 375×512 */
-.aichat-container {
   position: relative;
-  width: 375px !important;
-  height: 512px !important;
-  background: linear-gradient(180deg, #e2f4ff 0%, #cde4ff 33%, #bbe1ff 89%);
-  background-size: cover;
-  background-position: center;
-  border-radius: 0;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: slideUp 0.3s ease-out;
-}
-
-/* ========== 嵌入模式（embed: true）========== */
-/* 直接挂进用户传入的 container，宽高跟随容器，关闭拖拽 / 阴影 / 圆角
-   注意：opacity / pointer-events 沿用 .aichat-root 默认（隐藏），由 open() 调用 .aichat-show 接管显示 */
-.aichat-root.aichat-embed {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  min-width: 300px; /* 嵌入模式 container 最小宽度 300，再小会破图 */
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
   z-index: auto;
+  opacity: 1;
+  pointer-events: all;
+  transition: none;
+  margin: 0;
+  padding: 0;
+  /* 固定排版：行高不再继承宿主页面的 line-height（Bootstrap / Ant Design 等都会设 1.5 左右） */
+  line-height: normal;
 }
 
-.aichat-root.aichat-embed .aichat-container {
+/* 主容器 —— 设计稿 5:697 整组规格 375×512，抽屉内铺满面板内容区 */
+.aichat-container {
+  position: relative;
   width: 100% !important;
   height: 100% !important;
   max-width: 100%;
   max-height: 100%;
   min-height: 0;
+  background: linear-gradient(180deg, #e2f4ff 0%, #cde4ff 33%, #bbe1ff 89%);
+  background-size: cover;
+  background-position: center;
+  border-radius: 0;
   box-shadow: none;
-  border-radius: 0;
-  animation: none;
-}
-
-.aichat-root.aichat-embed .aichat-drag-handle {
-  display: none !important;
-}
-
-/* 嵌入模式下：左上角 X 关闭按钮隐藏（嵌入容器自己控制开关） */
-.aichat-root.aichat-embed .aichat-close-btn,
-.aichat-root.aichat-embed .aichat-video-list-close-btn {
-  display: none !important;
-}
-
-/* 嵌入模式下：升级页权益对比表自适应容器宽度，最大 345 居中 */
-.aichat-root.aichat-embed .aichat-feature-table {
-  width: 100%;
-  max-width: 345px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.aichat-root.aichat-embed .aichat-disabled-content {
-  padding: 16px 0;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-/* 移动端弹窗样式 - 非全屏模式，允许动态设置宽度 */
-.aichat-root.aichat-mobile-popup {
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  outline: none !important;
-  transform: none !important;
-  transition: none !important;
-}
-
-.aichat-root.aichat-mobile-popup .aichat-container {
-  width: auto !important;
-  /* 宽度由 JS 动态设置 */
-  height: auto !important;
-  /* 高度由 JS 动态设置 */
-  max-height: none !important;
-  /* 移除最大高度限制 */
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  /* 增强阴影效果 */
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: none !important;
-  animation: none !important;
-}
-
-/* 拖动区域 */
-.aichat-drag-handle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 20px;
-  cursor: move;
-  z-index: 100;
-  user-select: none;
-  outline: none;
-  border: none;
-  background: transparent;
-}
-
-/* 移动端禁用拖拽 */
-.aichat-container.aichat-mobile .aichat-drag-handle {
-  cursor: default;
-  pointer-events: none;
-}
-
-.aichat-container.aichat-mobile {
-  width: 100%;
-  height: 100vh;
-  max-height: 100vh;
-  border-radius: 0;
-}
-
-/* 移动端弹窗的拖拽区域完全禁用 */
-.aichat-root.aichat-mobile-popup .aichat-drag-handle {
-  display: none;
-}
-
-/* 关闭按钮 */
-.aichat-close-btn {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 16px;
-  height: 16px;
-  border: none;
-  background: transparent;
-  border-radius: 0;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  color: #666;
-  transition: all 0.2s;
-  z-index: 101;
-  padding: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.aichat-close-btn:hover {
-  color: #333;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* 视图容器 */
 .aichat-view {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-  padding-bottom: 80px;
+  padding-bottom: $aichat-footer-height;
   outline: none;
 }
 
@@ -227,18 +116,21 @@
 .aichat-welcome-view {
   align-items: flex-start;
   justify-content: flex-start;
-  padding-top: 20px;
+  padding-top: 10px;
 }
 
 /* 未开通状态：标题距容器顶部 40px（设计稿规格） */
 .aichat-view:not(.aichat-welcome-enabled).aichat-welcome-view {
-  padding-top: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-content: center;
 }
 
 /* Body 容器 - 作为滚动区域 */
 .aichat-body {
   width: 100%;
-  height: 360px;
+  // height: 360px;
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
@@ -247,6 +139,8 @@
   padding: 0 16px;
   margin: 0 auto;
   box-sizing: border-box;
+  flex: 1 1 auto;
+  padding-bottom: 4px;
 }
 
 /* 未开通状态：body 高度为 100% */
@@ -287,7 +181,6 @@
   margin-bottom: 10px;
   flex-shrink: 0;
   width: 100%;
-  height: 139px;
   backdrop-filter: blur(12px);
   background: linear-gradient(-82.44deg, rgba(212, 234, 255, 0.7) 1%, rgba(233, 241, 255, 0.7) 40%, rgba(221, 245, 244, 0.7) 70%, rgba(229, 233, 255, 0.7) 91%);
 }
@@ -312,12 +205,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 76px;
+  height: 70px;
 }
 
 .aichat-header-bottom {
   width: 100%;
-  height: 63px;
 }
 
 /* 未开通状态：左右结构 */
@@ -344,13 +236,13 @@
 .aichat-ai-icon {
   position: relative;
   width: 120px;
-  height: 80px;
+  height: 70px;
   flex-shrink: 0;
 }
 
-.aichat-ai-icon svg {
+.aichat-ai-icon img {
   width: 120px;
-  height: 80px;
+  height: 70px;
   display: block;
 }
 
@@ -364,7 +256,7 @@
 
 .aichat-title,
 .aichat-subtitle {
-  font-size: 16px !important;
+  font-size: 15px !important;
   font-weight: 600;
   color: rgba(38, 38, 38, 1);
   line-height: 22px;
@@ -372,10 +264,10 @@
 }
 
 .aichat-description {
-  font-size: 14px;
+  font-size: 12px;
   color: rgba(140, 140, 140, 1);
   line-height: 22px;
-  padding: 12px 8px 16px;
+  padding: 10px 8px 10px;
   margin: 6px 0 0;
 }
 
@@ -408,7 +300,7 @@
   border-radius: 19px;
 }
 
-.aichat-example-btn {
+button.aichat-example-btn {
   padding: 8px 16px 8px 12px;
   background: rgba(233, 244, 255, 0.7);
   border: none;
@@ -422,7 +314,8 @@
   align-items: center;
   width: fit-content;
   max-width: 268px;
-  height: 38px;
+  height: 30px;
+  min-height: 30px;
   margin-top: 8px;
   white-space: nowrap;
   overflow: hidden;
@@ -677,7 +570,7 @@
 /* 消息气泡 */
 .aichat-message {
   display: flex;
-  animation: slideUp 0.3s ease-out;
+  animation: aichat-slideUp 0.3s ease-out;
   width: 100%;
 }
 
@@ -750,7 +643,7 @@
   background: rgba(255, 255, 255, 0.7);
   border-radius: 12.22px;
   padding: 12px;
-  animation: slideUp 0.3s ease-out;
+  animation: aichat-slideUp 0.3s ease-out;
 }
 
 .aichat-search-result-text {
@@ -966,7 +859,7 @@
   z-index: 200;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.3s ease-out;
+  animation: aichat-slideUp 0.3s ease-out;
 }
 
 .aichat-video-list-header {
@@ -1056,7 +949,7 @@
   background: rgba(255, 255, 255, 0.7);
   border-radius: 12px;
   padding: 12px;
-  animation: slideUp 0.3s ease-out;
+  animation: aichat-slideUp 0.3s ease-out;
   text-align: left;
 }
 
@@ -1132,13 +1025,15 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0 16px 2px;
+  height: $aichat-footer-height;
+  padding: 4px 16px 2px;
+  background-color: linear-gradient(180deg,#e2f4ff,#cde4ff 33%,#bbe1ff 89%);
 }
 
 .aichat-quick-actions {
   display: flex;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   position: relative;
   /* flex 子项默认 min-width:auto 会被内容撑开，必须 0 才能让 overflow-x:auto 生效 */
   min-width: 0;
@@ -1172,9 +1067,10 @@
   mask-image: linear-gradient(to right, black 0, black calc(100% - 32px), transparent 100%);
 }
 
-.aichat-quick-btn {
+button.aichat-quick-btn {
   flex: 0 0 auto;
-  height: 30px; /* 设计稿 5:639 = 30px */
+  height: 24px; /* 设计稿 5:639 = 30px */
+  min-height: 24px;
   padding: 4px 12px;
   background: rgba(255, 255, 255, 0.7);
   border: none;
@@ -1192,7 +1088,7 @@
   max-width: 200px;
 }
 
-.aichat-quick-btn:hover {
+button.aichat-quick-btn:hover {
   background: rgba(255, 255, 255, 0.9);
 }
 
@@ -1242,7 +1138,7 @@
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.08),
     0 1px 2px rgba(0, 0, 0, 0.04);
-  animation: fadeIn 0.15s ease-out;
+  animation: aichat-fadeIn 0.15s ease-out;
   overflow: hidden auto;
 }
 
@@ -1358,7 +1254,7 @@
   height: 8px;
   background: #667eea;
   border-radius: 50%;
-  animation: pulse 1.4s infinite;
+  animation: aichat-pulse 1.4s infinite;
 }
 
 .aichat-loading-dots span:nth-child(2) {
@@ -1377,7 +1273,7 @@
   border-radius: 8px;
   color: #d32f2f;
   font-size: 14px;
-  animation: slideUp 0.3s ease-out;
+  animation: aichat-slideUp 0.3s ease-out;
 }
 
 /* 响应式 */

@@ -1,6 +1,6 @@
 {
   "name": "@ezuikit/control-aichat",
-  "version": "0.1.1-beta.1",
+  "version": "1.0.0-beta.1",
   "description": "AI video search chat control",
   "title": "aichat",
   "main": "dist/index.cjs",
@@ -13,12 +13,13 @@
       "require": "./dist/index.cjs",
       "default": "./dist/index.cjs"
     },
-    "./dist/style/style.js": "./dist/style/style.js",
-    "./dist/style/style": "./dist/style/style.js",
     "./dist/style/style.css": "./dist/style/style.css",
-    "./dist/style/index.js": "./dist/style/index.js",
+    "./dist/style": "./dist/style/index.js",
     "./dist/style/index": "./dist/style/index.js",
-    "./dist/style": "./dist/style/index.js"
+    "./dist/style/index.js": "./dist/style/index.js",
+    "./dist/style/style": "./dist/style/style.js",
+    "./dist/style/style.js": "./dist/style/style.js",
+    "./dist/style/style/index.scss": "./dist/style/style/index.scss"
   },
   "keywords": [
     "ezuikit",
@@ -32,7 +33,9 @@
   "author": "Ezviz-OpenBiz",
   "license": "",
   "dependencies": {
-    "@ezuikit/utils-i18n": "^2.0.1"
+    "@ezuikit/control-core": "0.1.0",
+    "@ezuikit/control-drawer": "0.0.3",
+    "eventemitter3": "^5.0.4"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

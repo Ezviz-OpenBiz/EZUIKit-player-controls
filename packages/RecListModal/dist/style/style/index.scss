@@ -1,10 +1,31 @@
 // -----------------------------------------------------------------------------
+// 抽屉根节点（继承 @ezuikit/control-drawer）
+// 命名沿用 ez-rec-list-modal，根节点附加 ez-rec-list-modal-drawer 类
+// -----------------------------------------------------------------------------
+.ez-rec-list-modal-drawer {
+  // 头部标题区允许 flex 子项自适应（勾选框不被文本溢出裁剪）
+  .edrawer-title {
+    overflow: visible;
+  }
+
+  // 列表根节点撑满抽屉内容区（不依赖百分比高度）
+  .edrawer-body {
+    overflow: hidden;
+  }
+  .ez-rec-list-modal-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+}
+
+// -----------------------------------------------------------------------------
 // 录像片段列表弹框（RecListModal）
 // 列表由 VirtualScroll 渲染（容器即 .ez-rec-list-modal-list），采用「已知不固定行高」，
 // 分组标题与卡片行高度不同但均可预先计算，行内容填满各自虚拟项高度。
 // -----------------------------------------------------------------------------
 .ez-rec-list-modal {
-  // VirtualScroll 滚动容器（撑满 Modal 内容区：高度 = 弹框高度 − 头部高度）
+  // VirtualScroll 滚动容器（撑满抽屉内容区）
   &-list {
     position: relative;
     width: 100%;

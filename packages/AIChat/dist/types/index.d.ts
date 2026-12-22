@@ -1,38 +1,6 @@
-/**
- * @description 事件发射器
- * @author Ezviz-OpenBiz
- * @since 2026-01-19
- */
-type EventCallback = (data: any) => void;
-/**
- * 事件发射器类
- */
-declare class EventEmitter {
-    private events;
-    constructor();
-    /**
-     * 监听事件
-     * @param event 事件名称
-     * @param callback 回调函数
-     */
-    on(event: string, callback: EventCallback): void;
-    /**
-     * 移除事件监听
-     * @param event 事件名称
-     * @param callback 回调函数
-     */
-    off(event: string, callback: EventCallback): void;
-    /**
-     * 触发事件
-     * @param event 事件名称
-     * @param data 事件数据
-     */
-    emit(event: string, data?: any): void;
-    /**
-     * 移除所有事件监听
-     */
-    removeAllListeners(): void;
-}
+import * as _ezuikit_control_core from '@ezuikit/control-core';
+import { LoggerCls, Services as Services$1, ControlServiceOptions, ControlCoreOptions } from '@ezuikit/control-core';
+import EventEmitter from 'eventemitter3';
 
 /**
  * @description 类型定义
@@ -177,6 +145,172 @@ interface ChatSuggestedData {
 }
 
 /**
+ * @description 国际化入口
+ * @author Ezviz-OpenBiz
+ * @since 2026-01-19
+ */
+
+type Language = 'zh' | 'en';
+/**
+ * 获取语言包
+ * @param lang 语言代码
+ * @returns 语言包对象
+ */
+declare function getLocale(lang?: Language): {
+    welcome: {
+        title: string;
+        subtitle: string;
+        description: string;
+        exampleQueries: string[];
+        disabledTitle: string;
+        disabledDescription: string;
+    };
+    features: {
+        title: string;
+        basicLabel: string;
+        aiLabel: string;
+        items: ({
+            name: string;
+            basic: boolean;
+            ai: boolean;
+            tag?: undefined;
+        } | {
+            name: string;
+            tag: string;
+            basic: boolean;
+            ai: boolean;
+        })[];
+    };
+    quickActions: {
+        search: {
+            label: string;
+            message: string;
+        };
+        summary: {
+            label: string;
+            message: string;
+        };
+        highlights: {
+            label: string;
+            message: string;
+        };
+        relevance: {
+            label: string;
+            options: {
+                label: string;
+                level: number;
+            }[];
+            labelTpl: string;
+        };
+    };
+    input: {
+        placeholder: string;
+        send: string;
+    };
+    searchResult: {
+        found: string;
+        viewAll: string;
+        noResult: string;
+    };
+    summary: {
+        title: string;
+        timeRange: string;
+        highlights: string;
+        more: string;
+    };
+    error: {
+        network: string;
+        permission: string;
+        unknown: string;
+    };
+    disclaimer: string;
+    buttons: {
+        close: string;
+        back: string;
+        confirm: string;
+        cancel: string;
+        upgrade: string;
+        upgradeHint: string;
+    };
+} | {
+    welcome: {
+        title: string;
+        subtitle: string;
+        description: string;
+        exampleQueries: string[];
+        disabledTitle: string;
+        disabledDescription: string;
+    };
+    features: {
+        title: string;
+        basicLabel: string;
+        aiLabel: string;
+        items: ({
+            name: string;
+            basic: boolean;
+            ai: boolean;
+            tag?: undefined;
+        } | {
+            name: string;
+            tag: string;
+            basic: boolean;
+            ai: boolean;
+        })[];
+    };
+    quickActions: {
+        search: {
+            label: string;
+            message: string;
+        };
+        summary: {
+            label: string;
+            message: string;
+        };
+        highlights: {
+            label: string;
+            message: string;
+        };
+        relevance: {
+            label: string;
+            options: {
+                label: string;
+                level: number;
+            }[];
+            labelTpl: string;
+        };
+    };
+    input: {
+        placeholder: string;
+        send: string;
+    };
+    searchResult: {
+        found: string;
+        viewAll: string;
+        noResult: string;
+    };
+    summary: {
+        title: string;
+        timeRange: string;
+        highlights: string;
+        more: string;
+    };
+    error: {
+        network: string;
+        permission: string;
+        unknown: string;
+    };
+    disclaimer: string;
+    buttons: {
+        close: string;
+        back: string;
+        confirm: string;
+        cancel: string;
+        upgrade: string;
+        upgradeHint: string;
+    };
+};
+
+/**
  * @description AI对话UI控制器
  * @author Ezviz-OpenBiz
  * @since 2026-01-19
@@ -206,11 +340,10 @@ interface AIChatUIOptions {
     onRelevanceLevelChange: (level: number) => void;
     /** 升级服务回调（可选） */
     onUpgradeService?: () => void;
-    /**
-     * 嵌入模式：true 时把 root 直接挂进 container，宽高跟随容器；自动关闭拖拽 + 全屏迁移。
-     * 由 AIChat 主类校验后传入。
-     */
-    embed?: boolean;
+    /** 日志实例（由 AIChat 传入，上下文 AIChat），缺省时内部创建 */
+    logger?: LoggerCls;
+    /** 当前语言的文案（由 AIChat 基于 ControlCore 传入，含宿主的 locales / i18n），缺省时按 `language` 取内置文案 */
+    locale?: ReturnType<typeof getLocale>;
 }
 /**
  * AI对话UI控制器类
@@ -224,16 +357,9 @@ declare class AIChatUI {
     private currentView;
     private locale;
     private loadingElement;
-    private isDragging;
-    private dragStartX;
-    private dragStartY;
-    private containerStartX;
-    private containerStartY;
     private chatSuggestedData;
     private welcomeExamplesContainer;
     private quickActionsContainer;
-    private fullscreenChangeHandler;
-    private originalParent;
     /** 当前打开的 quickAction popover（DOM + 父按钮）；同时只允许一个 */
     private _activePopover;
     /** quickActions 横滚状态更新函数（绑定 ResizeObserver / scroll） */
@@ -244,6 +370,8 @@ declare class AIChatUI {
     private _currentPlayingCard;
     /** 当前相关度等级（UI 层跟踪，用于 popover 高亮选中项） */
     private _currentRelevanceLevel;
+    /** 日志实例（上下文 AIChat） */
+    private readonly logger;
     /**
      * 构造函数
      * @param container 容器元素（用于位置参考）
@@ -254,30 +382,6 @@ declare class AIChatUI {
      * 创建UI结构
      */
     private createUI;
-    /**
-     * 设置全屏监听器
-     */
-    private setupFullscreenListener;
-    /**
-     * 调整全屏模式下的位置
-     */
-    private adjustPositionForFullscreen;
-    /**
-     * 根据 container 位置更新弹窗位置
-     */
-    private updatePosition;
-    /**
-     * 处理拖动开始
-     */
-    private handleDragStart;
-    /**
-     * 处理拖动移动
-     */
-    private handleDragMove;
-    /**
-     * 处理拖动结束
-     */
-    private handleDragEnd;
     /**
      * 创建欢迎界面
      */
@@ -322,7 +426,7 @@ declare class AIChatUI {
     private _openActionPopover;
     /**
      * 计算 popover 位置：默认向上弹（紧贴 anchor 上方）；空间不足才 flip 下方
-     * popover 挂在 document.body，position: fixed，使用视口坐标
+     * popover 挂在 rootElement 内，使用相对 rootElement 的坐标
      * 设计稿 5:345：popover 左侧与父按钮左侧对齐
      */
     private _positionPopover;
@@ -356,17 +460,9 @@ declare class AIChatUI {
      */
     private scrollToBottom;
     /**
-     * 显示UI
+     * 获取 UI 根节点（抽屉模式下由 AIChat 交给 Drawer 作为 content 挂载）
      */
-    show(): void;
-    /**
-     * 隐藏UI
-     */
-    hide(): void;
-    /**
-     * 处理窗口大小变化
-     */
-    private handleResize;
+    getElement(): HTMLElement | null;
     /**
      * 添加消息
      * @param message 消息项
@@ -417,38 +513,36 @@ declare class AIChatUI {
 }
 
 /**
- * @description 服务层导出
+ * @description AI 服务接口：获取推荐内容、发送对话。继承 `@ezuikit/control-core` 的 Services，
+ * AIChat 通过 `config.createServices` 把它作为实例上的 `services`（与控件共用设备与鉴权配置）
  * @author Ezviz-OpenBiz
  * @since 2026-01-29
  */
 
 /**
- * 服务类
+ * AI 服务：在 Core 的 Services（`get` / `post` / `abortAll` 等，地址拼接 `env.domain`，默认携带 `clientType` /
+ * `accessToken` / `deviceSerial` / `localIndex` 请求头）上增加 AI 接口。
+ *
+ * 在 AIChat 中即 `aiChat.services`，`AIChat.updateOptions` 会同步更新它；也可以单独使用，`baseURL` 作为接口域名。
+ *
+ * @example
+ * ```ts
+ * const services = new Services({ baseURL: 'https://open.ys7.com', accessToken: 'at.xxx', deviceSerial: 'BC1234567', channelNo: 1 });
+ * const { code, data } = await services.getChatSuggested();
+ * services.updateOptions({ accessToken: 'at.new' });
+ * services.abortAll();
+ * ```
  */
-declare class Services {
-    private _options;
-    private controllers;
-    constructor(options: ServicesOptions);
+declare class Services extends Services$1 {
     /**
-     * 更新配置
+     * @param options 配置；`baseURL` 作为接口域名（同 `env.domain`）
      */
-    updateOptions(options: Partial<ServicesOptions>): void;
+    constructor(options?: ServicesOptions & Partial<ControlServiceOptions>);
     /**
-     * fetch 请求封装
+     * 更新配置（浅合并），下次请求生效。`baseURL` 作为接口域名（`env.domain`）
+     * @param options 新的配置
      */
-    _fetch(url: string, options?: RequestInit): Promise<Response>;
-    /**
-     * GET 请求
-     */
-    get(url: string, options?: {}): Promise<Response>;
-    /**
-     * POST 请求
-     */
-    post(url: string, options?: {}): Promise<Response>;
-    /**
-     * 取消所有请求
-     */
-    abortAll(): void;
+    updateOptions(options?: Partial<ServicesOptions> & Partial<ControlServiceOptions>): void;
     /**
      * 获取AI对话默认推荐内容
      */
@@ -461,16 +555,172 @@ declare class Services {
     }): Promise<ApiResponse<void>>;
 }
 
+/** 内置文案（不带命名空间） */
+declare const AICHAT_LOCALES: {
+    zh: {
+        welcome: {
+            title: string;
+            subtitle: string;
+            description: string;
+            exampleQueries: string[];
+            disabledTitle: string;
+            disabledDescription: string;
+        };
+        features: {
+            title: string;
+            basicLabel: string;
+            aiLabel: string;
+            items: ({
+                name: string;
+                basic: boolean;
+                ai: boolean;
+                tag?: undefined;
+            } | {
+                name: string;
+                tag: string;
+                basic: boolean;
+                ai: boolean;
+            })[];
+        };
+        quickActions: {
+            search: {
+                label: string;
+                message: string;
+            };
+            summary: {
+                label: string;
+                message: string;
+            };
+            highlights: {
+                label: string;
+                message: string;
+            };
+            relevance: {
+                label: string;
+                options: {
+                    label: string;
+                    level: number;
+                }[];
+                /** 是否移动端 */
+                labelTpl: string;
+            };
+        }; /** 初始消息列表 */
+        input: {
+            placeholder: string;
+            send: string;
+        };
+        searchResult: {
+            found: string;
+            viewAll: string;
+            noResult: string;
+        };
+        summary: {
+            title: string;
+            timeRange: string;
+            highlights: string;
+            more: string;
+        };
+        error: {
+            network: string;
+            permission: string;
+            unknown: string;
+        };
+        disclaimer: string;
+        buttons: {
+            close: string;
+            back: string;
+            confirm: string;
+            cancel: string;
+            upgrade: string;
+            upgradeHint: string;
+        };
+    };
+    en: {
+        welcome: {
+            title: string;
+            subtitle: string;
+            description: string;
+            exampleQueries: string[];
+            disabledTitle: string;
+            disabledDescription: string;
+        };
+        features: {
+            title: string;
+            basicLabel: string;
+            aiLabel: string;
+            items: ({
+                name: string;
+                basic: boolean;
+                ai: boolean;
+                tag?: undefined;
+            } | {
+                name: string;
+                tag: string;
+                basic: boolean;
+                ai: boolean;
+            })[];
+        };
+        quickActions: {
+            search: {
+                label: string;
+                message: string;
+            };
+            summary: {
+                label: string;
+                message: string;
+            };
+            highlights: {
+                label: string;
+                message: string;
+            };
+            relevance: {
+                label: string;
+                options: {
+                    label: string;
+                    level: number;
+                }[];
+                labelTpl: string;
+            };
+        };
+        input: {
+            placeholder: string;
+            send: string;
+        };
+        searchResult: {
+            found: string;
+            viewAll: string;
+            noResult: string;
+        };
+        summary: {
+            title: string;
+            timeRange: string;
+            highlights: string;
+            more: string;
+        };
+        error: {
+            network: string;
+            permission: string;
+            unknown: string;
+        };
+        disclaimer: string;
+        buttons: {
+            close: string;
+            back: string;
+            confirm: string;
+            cancel: string;
+            upgrade: string;
+            upgradeHint: string;
+        };
+    };
+};
 /**
- * @description AI视频搜索对话控制模块
- * @author Ezviz-OpenBiz
- * @since 2026-01-19
+ * AI对话配置选项。
+ *
+ * 公共字段见 `@ezuikit/control-core` 的 `ControlCoreOptions`：`language` / `i18n` / `locales`（覆盖文案）/
+ * `prefixLocaleKey`（默认 `aichat`）/ `logger` / `deviceSerial` / `channelNo` / `accessToken` / `token` / `env.domain`
+ * （优先于 `baseURL`）
  */
-
-/**
- * AI对话配置选项
- */
-interface AIChatOptions {
+interface AIChatOptions extends ControlCoreOptions {
     /** 语言，默认zh */
     language?: 'zh' | 'en';
     /** 容器，支持传入字符串ID或HTMLElement节点 */
@@ -485,7 +735,7 @@ interface AIChatOptions {
     isAICloudEnabled?: boolean;
     /** 升级服务回调（可选） */
     onUpgradeService?: () => void;
-    /** API基础路径 */
+    /** API基础路径，默认 `https://open.ys7.com`；同时传入 `env.domain` 时以 `env.domain` 为准 */
     baseURL?: string;
     /** 访问令牌 */
     accessToken?: string;
@@ -493,17 +743,28 @@ interface AIChatOptions {
     deviceSerial?: string;
     /** 通道号 */
     channelNo?: number | string;
+    /** 抽屉方向，默认 `'right'`；仅在构造时读取，运行期可通过 `updateOptions` 更新 */
+    drawerPlacement?: 'left' | 'right' | 'bottom';
+    /** 抽屉面板宽度（`left` / `right` 方向生效），number 视为 px，默认 375 */
+    drawerWidth?: number | string;
+    /** 抽屉面板高度（`bottom` 方向生效），number 视为 px，默认 512 */
+    drawerHeight?: number | string;
     /**
-     * 嵌入模式：true 时 UI 直接挂进 `container`，宽高 100% 跟随容器，
-     * 自动关闭拖拽和全屏 DOM 迁移；默认 false（保持老版 fixed 弹窗行为）。
-     * 注意：传 true 时必须同时传 `container`，否则会被自动降级为 false。
+     * 日志实例（`@ezuikit/utils-logger`），缺省时内部创建。
+     * 日志以控件名 `AIChat` 为上下文（`logger.context('AIChat')`），仅在构造时读取。
      */
-    embed?: boolean;
+    logger?: LoggerCls;
 }
+declare const AIChat_base: _ezuikit_control_core.ControlCoreMixinClass<typeof EventEmitter>;
 /**
- * AI视频搜索对话控制类
+ * AI视频搜索对话控制类。
+ *
+ * 始终以抽屉形式展示（依赖 `@ezuikit/control-drawer`）：面板挂在挂载节点 `container` 的左侧、右侧或底部。
+ * 继承 `EventEmitter`（eventemitter3）：直接在实例上 `on` / `once` / `off` 监听 {@link AIChat.EVENTS} 中的事件；
+ * 并通过 `ControlCoreMixin` 继承 `@ezuikit/control-core` 的公共能力：日志（`logger`）、多语言（`i18n` / `t()`，
+ * 命名空间 `aichat`）、设备与鉴权配置（`deviceSerial` / `accessToken` / `token` / `domain` 等）。
  */
-declare class AIChat {
+declare class AIChat extends AIChat_base<typeof AICHAT_LOCALES> {
     /** 版本号 */
     static VERSION: string;
     /** 事件常量 */
@@ -527,12 +788,13 @@ declare class AIChat {
     };
     /** 配置选项 */
     options: AIChatOptions;
-    /** 事件发射器 */
-    eventEmitter: EventEmitter;
     /** UI控制器 */
     aiChatUI: AIChatUI;
-    /** 服务实例 */
-    services: Services | null;
+    /**
+     * 服务实例：继承自 ControlCore 的 `services`（由 `config.createServices` 创建为 AI 服务），
+     * 与控件共用设备与鉴权配置，`updateOptions` 后下次请求生效。始终存在；没有 accessToken 时不发起 AI 请求
+     */
+    readonly services: Services;
     /** 是否已打开 */
     isOpen: boolean;
     /** 对话历史 */
@@ -543,6 +805,8 @@ declare class AIChat {
     chatSuggestedData: ChatSuggestedData | null;
     /** 当前相关度等级（1=低 2=中 3=高） */
     private _currentRelevanceLevel;
+    /** 抽屉实例（始终创建；destroy 后置 null） */
+    private _drawer;
     /**
      * 构造函数
      * @param options 配置选项
@@ -590,6 +854,15 @@ declare class AIChat {
      * 加载AI对话推荐内容
      */
     private loadChatSuggested;
+    /**
+     * 抽屉开合回调：由 Drawer 的关闭按钮 / 遮罩 / Esc / `open` 变化触发，同步内部状态与事件
+     * @param open 当前是否打开
+     */
+    private _handleDrawerOpenChange;
+    /**
+     * 将 `drawerPlacement` 配置解析为抽屉方向（非法值回退 right）
+     */
+    private static _resolveDrawerPlacement;
     /**
      * 打开AI对话界面
      */
@@ -644,17 +917,16 @@ declare class AIChat {
      */
     updateOptions(options: Partial<AIChatOptions>): void;
     /**
-     * 监听事件
-     * @param event 事件名称
-     * @param callback 回调函数
+     * 触发事件（覆盖 eventemitter3 的 `emit`）。
+     *
+     * 监听器抛出的异常会被捕获并通过 logger 打印，不会中断控件内部流程；
+     * 同一次触发中，排在出错监听器之后的监听器不再执行。
+     * `on` / `once` / `off` / `removeAllListeners` 等方法直接继承自 eventemitter3。
+     * @param event 事件名称，见 {@link AIChat.EVENTS}
+     * @param args 事件参数
+     * @returns 该事件是否有监听器
      */
-    on(event: string, callback: (data: any) => void): void;
-    /**
-     * 移除事件监听
-     * @param event 事件名称
-     * @param callback 回调函数
-     */
-    off(event: string, callback: (data: any) => void): void;
+    emit(event: string | symbol, ...args: any[]): boolean;
     /**
      * 销毁实例
      */
